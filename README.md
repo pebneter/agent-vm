@@ -57,7 +57,6 @@ Also install:
    Create a dedicated vault named **`Agent VM`** in your existing 1Password account with:
    - `Agent VM SSH` item (SSH Key) → used automatically by 1Password's SSH Agent locally and read via `OP_SSH_PUBKEY_REF` during deploys
    - `Tailscale` item → `auth-key` field (a **single-use** Tailscale auth key from Tailscale Admin → Settings → Keys: Reusable off, Ephemeral off, Pre-approved on if you use device approval, 1 day expiration)
-   - `Claude Code` item → `oauth-token` field *(optional long-lived token from `claude setup-token` if using a Claude subscription)*
    - `GitHub` item → `token` *(optional fine-grained PAT if agents should push/PR autonomously)*
    - Per-project items (e.g., `My App Dev` for `.env.dev` values)
 
@@ -92,6 +91,8 @@ This provisions `dev`, 4 GB swap, Docker, `gh`, Tailscale, `mise`, Node LTS, `he
 ```
 Uses `op inject` locally on your Mac (via Touch ID) to stream your rendered env files over Tailscale SSH to the VM—no 1Password credentials ever live on the VM.
 
+For **Claude Code** (`claude`) and **Antigravity CLI** (`agy`), authenticate via interactive login directly on the VM (rather than `CLAUDE_CODE_OAUTH_TOKEN` or API keys) so they use your subscriptions and Claude Code supports remote-control from the Claude app.
+
 ### Connect with Herdr
 ```bash
 # Add the VM to your local herdr-core (hc) & Herdr Desktop / iOS stack:
@@ -113,5 +114,6 @@ Remove the old `agent-vm` device in Tailscale Admin → Machines so the new VM c
 
 ## Notes
 - **Why a single-use Tailscale key:** `deploy.sh` passes the key to the VM through Hetzner user data, which stays readable from inside the VM. A used single-use key can't add more devices to your tailnet.
+- **Tailscale isolation (recommended):** Tag the VM (`tag:agent-vm`) in Tailscale Admin and restrict ACLs so `autogroup:member` can reach `tag:agent-vm:22,3000`, preventing the VM from initiating connections back to your Mac or phone. Enable **Device approval** in Tailscale Settings and generate pre-authorized single-use auth keys with `tag:agent-vm` attached.
 - **Sizing:** `config.env.example` defaults to `cx23` (2 vCPU, 4 GB RAM, 40 GB NVMe, plus 4 GB swap). Change `SERVER_TYPE="cx33"` in `config.env` if you run heavy parallel test suites across multiple worktrees.
 - **Public SSH is disabled:** Both Hetzner's firewall and UFW block inbound port 22 on the public interface; SSH is only reachable over `tailscale0`. If Tailscale ever fails to join during boot, use the Hetzner Console web VNC to inspect `/var/log/cloud-init-output.log`.

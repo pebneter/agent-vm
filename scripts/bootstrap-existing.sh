@@ -90,8 +90,9 @@ if ! command -v tailscale >/dev/null 2>&1; then
   curl -fsSL https://tailscale.com/install.sh | sh
 fi
 tailscale up --auth-key="$TAILSCALE_AUTH_KEY" --hostname="$VM_NAME"
+tailscale set --auto-update
 
-# 7. Per-user dev tools (mise, Node LTS, herdr, claude, agy)
+# 8. Per-user dev tools (mise, Node LTS, herdr, claude, agy)
 install -m 0755 /tmp/bootstrap-dev-user.sh /usr/local/sbin/bootstrap-dev-user.sh
 rm -f /tmp/bootstrap-dev-user.sh
 su - "$VM_USER" -c "/usr/local/sbin/bootstrap-dev-user.sh '$VM_USER'"

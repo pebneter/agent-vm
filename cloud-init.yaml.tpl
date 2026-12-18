@@ -105,8 +105,9 @@ runcmd:
       curl -fsSL https://tailscale.com/install.sh | sh
     fi
     tailscale up --auth-key="__TAILSCALE_AUTH_KEY__" --hostname="__VM_HOSTNAME__"
+    tailscale set --auto-update
 
-  # 6. Enable UFW: allow Tailscale traffic only (Hetzner firewall also blocks public ports)
+  # 7. Enable UFW: allow Tailscale traffic only (Hetzner firewall also blocks public ports)
   - ufw --force reset
   - ufw default deny incoming
   - ufw default allow outgoing
