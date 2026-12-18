@@ -1,0 +1,8 @@
+.DS_Store
+config.env
+cloud-init.rendered.yaml
+env/*.env.tpl
+env/projects/*.tpl
+!env/*.example
+!env/projects/*.example
+*.local
